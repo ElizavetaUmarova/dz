@@ -1,20 +1,19 @@
-function rollDice(type) {
-  // Сопоставление типа многогранника с количеством граней
-  const diceTypes = {
-    D4: 4,
-    D6: 6,
-    D8: 8,
-    D10: 10,
-    D12: 12,
-    D16: 16,
-    D20: 20,
-  };
 
-  const sides = diceTypes[type.toUpperCase()];
-  if (!sides) {
-   console.log('Недопустимый тип дайса. Доступные варианты: D4, D6, D8, D10, D12, D16, D20');
+let userBirthday = '2022-01-01';
+
+function validateAge(user) {
+  let now = new Date();
+  let birthdayDate = new Date(user);
+  let y1 = now.getFullYear(), m1 = now.getMonth(), day1 = now.getDate();
+  let y2 = birthdayDate.getFullYear(), m2 = birthdayDate.getMonth(), day2 = birthdayDate.getDate();
+  let years = y2 - y1;
+  if (m2 < m1 || (m2 === m1 && day2 < day1)) {
+    years--;
   }
-
-  // Генерация числа от 1 до sides включительно
-  return Math.floor(Math.random() * sides) + 1;
+  if (Math.abs(years) > 14) {
+    return true;
+  }
+  return false;
 }
+
+console.log(validateAge(userBirthday));
