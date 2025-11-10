@@ -1,50 +1,41 @@
-const Character = function(race, name, language){
-  this.race = race;
-  this.name = name; 
-  this.language = language;
-  this.isSpeak = false;
-};
+class Car {
+  #brend;
+  #model;
+  #mileage;
+  constructor(brend, model, mileage) {
+    this.#brend = brend;
+    this.#model = model;
+    this.#mileage = mileage;
+  }
 
-Character.prototype.speak =  function() {
-  this.isSpeak = true;
-  console.log(`${this.language} ${this.name}`);
-};
+  // Сеттер (устанавливает пробег новым значением)
+  set mileage(mileage) {
+    if (mileage < this.#mileage) {
+      console.log('Пробег не может быть уменьшен!');
+      return;
+    }
+    this.#mileage = mileage;
+  }
 
-const Orc = function(name, language, weapon) {
-  // вызываем конструктор Character и пробрасываем race='orc'
-  Character.call(this, 'orc', name, language);
-  this.weapon = weapon;
-};
+  // Геттер (возвращает текущий пробег)
+  get mileage() {
+    return this.#mileage;
+  }
 
-// унаследовать методы через прототипное наследование
-Orc.prototype = Object.create(Character.prototype);
-Orc.prototype.constructor = Orc;
+  info() {
+    console.log(`Марка машины:${this.#brend}, модель: ${this.#model}, пробег:${this.#mileage}`);
+  }
+}
 
-// Метод удара только у Орка:
-Orc.prototype.hit = function() {
-  console.log(`${this.name} бьёт оружием: ${this.weapon}`);
-};
 
-const orc = new Orc('Dobb', 'russian', 'axe');
-orc.speak();       // russian Dobb
-orc.hit();         // Dobb бьёт оружием: axe
-console.log(orc);
+// Пример использования:
+const car = new Car('Toyota', 'Corolla', 50000);
+car.info(); // Марка машины: Toyota, модель: Corolla, пробег: 50000
 
-const Elf = function(name, language, spell) {
-  Character.call(this, 'Elf', name, language);
-  this.spell = spell;
-};
+car.mileage = 55000; // корректное обновление пробега
+console.log(car.mileage); // 55000
 
-Elf.prototype = Object.create(Character.prototype);
-Elf.prototype.constructor = Elf;
-Elf.prototype.hit = function() {
-  console.log(`${this.name} бьёт заклинанием: ${this.spell}`);
-};
-
-const elf = new Elf('Troi', 'elvish', 'Alohomora');
-elf.speak();     
-elf.hit();         
-console.log(elf);
+car.mileage = 40000; // пробег не может быть уменьшен!
 
 
 
