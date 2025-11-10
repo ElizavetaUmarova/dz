@@ -1,32 +1,51 @@
-const NewYear = new Date('2026-01-01 00:00:00');
+const Character = function(race, name, language){
+  this.race = race;
+  this.name = name; 
+  this.language = language;
+  this.isSpeak = false;
+};
 
-let timer = setInterval(() => {
-  const now = new Date();
-  let diff = NewYear - now;
-  if (diff < 0) {
-    clearInterval(timer);
-    document.getElementById('timer').innerText = 'С Новым Годом!';
-    return;
-  }
+Character.prototype.speak =  function() {
+  this.isSpeak = true;
+  console.log(`${this.language} ${this.name}`);
+};
 
-  // Считаем месяцы
-  let months = NewYear.getMonth() - now.getMonth() + (12 * (NewYear.getFullYear() - now.getFullYear()));
-  // Создаём временную дату: текущее число + найденные месяцы
-  let tempDate = new Date(now.getFullYear(), now.getMonth() + months, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
-  if (tempDate > NewYear) {
-    months--;
-    tempDate = new Date(now.getFullYear(), now.getMonth() + months, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
-  }
+const Orc = function(name, language, weapon) {
+  // вызываем конструктор Character и пробрасываем race='orc'
+  Character.call(this, 'orc', name, language);
+  this.weapon = weapon;
+};
 
-  let diffMs = NewYear - tempDate;
-  let totalSeconds = Math.floor(diffMs / 1000);
+// унаследовать методы через прототипное наследование
+Orc.prototype = Object.create(Character.prototype);
+Orc.prototype.constructor = Orc;
 
-  let days = Math.floor(totalSeconds / (60 * 60 * 24));
-  let hours = Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60));
-  let minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
-  let seconds = totalSeconds % 60;
+// Метод удара только у Орка:
+Orc.prototype.hit = function() {
+  console.log(`${this.name} бьёт оружием: ${this.weapon}`);
+};
 
-  document.getElementById('timer').innerText =
-    ` ${months} месяцев, ${days} дней, ${hours} часов, ${minutes} минут, ${seconds} секунд`;
+const orc = new Orc('Dobb', 'russian', 'axe');
+orc.speak();       // russian Dobb
+orc.hit();         // Dobb бьёт оружием: axe
+console.log(orc);
 
-}, 1000);
+const Elf = function(name, language, spell) {
+  Character.call(this, 'Elf', name, language);
+  this.spell = spell;
+};
+
+Elf.prototype = Object.create(Character.prototype);
+Elf.prototype.constructor = Elf;
+Elf.prototype.hit = function() {
+  console.log(`${this.name} бьёт заклинанием: ${this.spell}`);
+};
+
+const elf = new Elf('Troi', 'elvish', 'Alohomora');
+elf.speak();     
+elf.hit();         
+console.log(elf);
+
+
+
+
