@@ -1,51 +1,41 @@
-// Базовый класс
-class Billing {
-  constructor(amount) {
-    this.amount = amount;
-  }
+// 1. Создаем объект запроса:
+const xhr = new XMLHttpRequest();
 
-  calculateTotal() {
-    throw new Error('Метод calculateTotal должен быть реализован в наследнике');
-  }
-}
+//Открываем соединение (GET-запрос на файл damage.json)
+xhr.open('GET', 'https://pokeapi.co/api/v2/pokemon/ditto');
+//  Отправляем запрос:
+xhr.send();
 
-// Фиксированная оплата
-class FixBilling extends Billing {
-  calculateTotal() {
-    return this.amount;
-  }
-}
+// Подписываемся на событие:
+xhr.addEventListener('load', function() {
 
-// Почасовая оплата
-class HourBilling extends Billing {
-  constructor(amount, hours) {
-    super(amount);
-    this.hours = hours;
-  }
+    const data = JSON.parse(this.responseText);
+    console.log(data);
 
-  calculateTotal() {
-    return this.amount * this.hours;
-  }
-}
+     const abilities = data.abilities;
 
-// Оплата по количеству элементов
-class ItemBilling extends Billing {
-  constructor(amount, items) {
-    super(amount);
-    this.items = items;
-  }
+   // Достаём url первой ability
+  const abilityUrl = abilities[0].ability.url;
 
-  calculateTotal() {
-    return this.amount * this.items;
-  }
-}
+  // Делаем второй запрос по этому url
+  const xhr2 = new XMLHttpRequest();
+  xhr2.open('GET', abilityUrl);
+  xhr2.send();
 
-// Примеры использования:
-const fix = new FixBilling(1000);
-console.log(fix.calculateTotal()); // 1000
+  xhr2.addEventListener('load', function() {
+    const abilityData = JSON.parse(this.responseText);
 
-const hour = new HourBilling(500, 8);
-console.log(hour.calculateTotal()); // 4000
+    // Описания abilities находятся в поле effect_entries
+    // Ищем описание на английском языке
+    const effectEntry = abilityData.effect_entries.find(entry => entry.language.name === 'en');
+    if (effectEntry) {
+      console.log(effectEntry.effect);
+    } else {
+      console.log('Описание на английском не найдено');
+    }
+  });
+});
 
-const items = new ItemBilling(200, 7);
-console.log(items.calculateTotal()); // 1400
+
+
+
