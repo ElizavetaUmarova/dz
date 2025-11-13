@@ -1,55 +1,51 @@
-class Character {
-  constructor(race, name, language){
-    this.race = race;
-    this.name = name; 
-    this.language = language;
+// Базовый класс
+class Billing {
+  constructor(amount) {
+    this.amount = amount;
   }
 
-  speak() {
-  console.log(`${this.language} ${this.name}`);
-}
-
-}
-
-class Orc extends Character{
-  constructor(race, name, language, weapon) {
-  super(race, name, language);
-  this.weapon = weapon;
-}
-  hit() {
-  console.log(`${this.name} бьёт оружием: ${this.weapon}`);
-}
-
-  speak() {
-  console.log(`Орк  ${this.name} говорит на языке: ${this.language}`)
-}
-}
-
-const orc = new Orc('Orc', 'Dobb', 'оркский', 'меч');
-orc.speak();       // russian Dobb
-orc.hit();         // Dobb бьёт оружием: axe
-console.log(orc);
-
-class Elf extends Character {
-  constructor(race, name, language, spell) {
-    super(race, name, language);
-    this.spell = spell;
+  calculateTotal() {
+    throw new Error('Метод calculateTotal должен быть реализован в наследнике');
   }
-  
-  hit() {
-  console.log(`${this.name} бьёт заклинанием: ${this.spell}`);
 }
 
-  speak() {
-  console.log(`Эльф  ${this.name} говорит на языке: ${this.language}`)
+// Фиксированная оплата
+class FixBilling extends Billing {
+  calculateTotal() {
+    return this.amount;
+  }
 }
 
+// Почасовая оплата
+class HourBilling extends Billing {
+  constructor(amount, hours) {
+    super(amount);
+    this.hours = hours;
+  }
+
+  calculateTotal() {
+    return this.amount * this.hours;
+  }
 }
 
+// Оплата по количеству элементов
+class ItemBilling extends Billing {
+  constructor(amount, items) {
+    super(amount);
+    this.items = items;
+  }
 
+  calculateTotal() {
+    return this.amount * this.items;
+  }
+}
 
+// Примеры использования:
+const fix = new FixBilling(1000);
+console.log(fix.calculateTotal()); // 1000
 
-const elf = new Elf('Elf', 'Troi', 'elvish', 'Alohomora');
-elf.speak();     
-elf.hit();         
-console.log(elf);
+const hour = new HourBilling(500, 8);
+console.log(hour.calculateTotal()); // 4000
+
+const items = new ItemBilling(200, 7);
+console.log(items.calculateTotal()); // 1400
