@@ -1,41 +1,57 @@
-// 1. Создаем объект запроса:
-const xhr = new XMLHttpRequest();
-
-//Открываем соединение (GET-запрос на файл damage.json)
-xhr.open('GET', 'https://pokeapi.co/api/v2/pokemon/ditto');
-//  Отправляем запрос:
-xhr.send();
-
-// Подписываемся на событие:
-xhr.addEventListener('load', function() {
-
-    const data = JSON.parse(this.responseText);
+//Первый вариант через async 
+async function getProduct() {
+  try {
+    const response = await fetch('https://pokeapi.co/api/v2/pokemon/ditto');
+    // Код дальше не выполняется, пока fetch не завершится
+    const data = await response.json();
+    // Здесь data — уже готовый объект с данными товара
     console.log(data);
+    const abilities = data.abilities;
+    const abilityUrl = abilities[0].ability.url;
+    console.log(abilityUrl);
+     // Делаем второй запрос
+    const abilityResponse = await fetch(abilityUrl);
+    const abilityData = await abilityResponse.json();
+    console.log(abilityData);
 
-     const abilities = data.abilities;
-
-   // Достаём url первой ability
-  const abilityUrl = abilities[0].ability.url;
-
-  // Делаем второй запрос по этому url
-  const xhr2 = new XMLHttpRequest();
-  xhr2.open('GET', abilityUrl);
-  xhr2.send();
-
-  xhr2.addEventListener('load', function() {
-    const abilityData = JSON.parse(this.responseText);
-
-    // Описания abilities находятся в поле effect_entries
-    // Ищем описание на английском языке
     const effectEntry = abilityData.effect_entries.find(entry => entry.language.name === 'en');
     if (effectEntry) {
       console.log(effectEntry.effect);
     } else {
       console.log('Описание на английском не найдено');
     }
-  });
-});
+    } catch(error) {
+      console.error('Ошибка:', error);
+  }
+}
+getProduct();
 
 
 
+//Второй вариант с then и функцией проверки 
+function getData(url, errorMessage) {
+  return fetch(url)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(errorMessage);
+      }
+      return response.json();
+    });
+}
 
+getData('https://pokeapi.co/api/v2/pokemon/ditto', 'Error')
+    .then(({ abilities }) => {
+    return getData(abilities[0].ability.url, 'Error');
+  })
+    .then(data => {
+    console.log(data);
+     const effectEntry = data.effect_entries.find(entry => entry.language.name === 'en');
+    if (effectEntry) {
+      console.log(effectEntry.effect);
+    } else {
+      console.log('Описание на английском не найдено');
+    }
+  })
+  .catch(error => {
+    console.error('Ошибка:', error);
+  }); 
