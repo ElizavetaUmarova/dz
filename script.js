@@ -1,15 +1,17 @@
-function getData() {
+function race(promises) {
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => resolve(position),   // если успешно
-      (error) => reject(error)           // если ошибка
-    );
+    // Для каждого промиса делаем then и catch
+    for (const p of promises) {
+      // Здесь используем Promise.resolve(p), чтобы обработать даже если на входе не Promise
+      Promise.resolve(p).then(resolve, reject);
+    }
   });
 }
 
-getData()
-  .then((position) => {
-    console.log('Широта:', position.coords.latitude);
-    console.log('Долгота:', position.coords.longitude);
-  })
-  .catch((error) => console.error(error));
+const p1 = new Promise(resolve => setTimeout(() => resolve('first'), 100));
+const p2 = new Promise((_, reject) => setTimeout(() => reject('fail'), 50));
+const p3 = new Promise(resolve => setTimeout(() => resolve('third'), 70));
+
+race([p1, p2, p3])
+  .then(result => console.log('Resolved with:', result))
+  .catch(error => console.log('Rejected with:', error));
